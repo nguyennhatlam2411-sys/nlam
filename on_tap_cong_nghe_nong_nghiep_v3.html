@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn tập Công nghệ nông nghiệp</title>
+<style>
+:root{--green:#247a4b;--dark:#173d2b;--mint:#eaf6ee;--line:#dce8df;--ink:#203128;--muted:#68776d;--red:#c43c3c}
+*{box-sizing:border-box}body{margin:0;background:#f3f7f3;color:var(--ink);font:16px/1.55 Arial,sans-serif}
+header{background:linear-gradient(120deg,#155b38,#39965d);color:white;padding:28px 18px 24px}
+.wrap{max-width:1050px;margin:auto}header h1{margin:0 0 6px;font-size:clamp(24px,4vw,36px)}header p{margin:0;color:#e5f4e9}
+main{max-width:1050px;margin:22px auto;padding:0 16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+button,.tab{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:14px}
+.primary{background:var(--green);color:white}.soft{background:#e4efe7;color:var(--dark)}button:hover,.tab:hover{filter:brightness(.96)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab{background:#e4ece6;color:#385746}.tab.active{background:var(--green);color:white}
+.panel,.question{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px;box-shadow:0 3px 12px #183d2810}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}.stat{background:var(--mint);border-radius:12px;padding:10px 14px;min-width:120px}.stat b{display:block;font-size:20px;color:var(--dark)}
+.qhead{display:flex;gap:10px;align-items:flex-start}.num{background:var(--mint);color:var(--green);font-weight:800;border-radius:8px;padding:4px 9px;white-space:nowrap}
+.qtext{font-weight:700;margin:1px 0 12px}.options{display:grid;gap:8px}.option{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.option:hover{background:#f7fbf8}.option input{margin-top:5px;accent-color:var(--green)}
+.option.correct{border-color:#4b9b68;background:#eff9f1}.option.wrong{border-color:#d56b6b;background:#fff2f2}
+.feedback{margin-top:10px;font-weight:700}.good{color:#247a4b}.bad{color:var(--red)}
+.tfrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #edf1ed}.tfrow:first-of-type{border-top:0}.tfchoices{display:flex;gap:8px}.tfchoices label{border:1px solid var(--line);border-radius:9px;padding:6px 11px;cursor:pointer}.tfchoices input{accent-color:var(--green)}
+.small{color:var(--muted);font-size:14px}.hidden{display:none!important}.result{font-size:18px;font-weight:700;color:var(--dark)}
+footer{text-align:center;color:var(--muted);padding:24px}
+@media(max-width:600px){.tfrow{grid-template-columns:1fr}.tfchoices{padding-bottom:5px}.panel,.question{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>🌱 Ôn tập Công nghệ nông nghiệp</h1><p>Trắc nghiệm • Đúng / Sai • Tự chấm điểm • Xem đáp án</p></div></header>
+<main>
+<div class="toolbar">
+<button class="primary" onclick="submitAll()">Xem tiến độ</button>
+<button class="soft" onclick="resetQuiz()">Làm lượt mới</button>
+<span class="small">Chọn đáp án là được báo Đúng/Sai ngay. Trả lời sai có thể chọn lại; đáp án đúng chỉ hiện khi bạn chọn đúng.</span>
+</div>
+<div class="stats"><div class="stat"><b id="done">0</b><span class="small">Câu đã làm</span></div><div class="stat"><b id="total">26</b><span class="small">Tổng câu</span></div><div class="stat"><b id="score">—</b><span class="small">Điểm quy đổi</span></div></div>
+<div class="tabs"><button class="tab active" onclick="switchTab('mc',this)">Phần I · Trắc nghiệm</button><button class="tab" onclick="switchTab('tf',this)">Phần II · Đúng / Sai</button></div>
+<section id="mc"></section><section id="tf" class="hidden"></section>
+<div class="panel hidden" id="result"><div class="result" id="resultText"></div><p class="small">Điểm được tính theo số câu đúng trên tổng số câu (mỗi câu tính như nhau).</p></div>
+</main>
+<footer>Chúc bạn ôn tập tốt! 🌿</footer>
+<script>
+const mc=[
+["Yêu cầu cơ bản của người lao động trong trồng trọt không cần tiêu chí:",["Có kiến thức, kỹ năng cơ bản về trồng trọt.","Có ý thức bảo vệ môi trường trong trồng trọt.","Có trách nhiệm cao trong công việc.","Có lòng yêu thương các động vật hoang dã."],3],
+["Nhóm cây trồng nào sau đây phân loại theo khả năng hóa gỗ của thân?",["Nhóm cây ôn đới","Nhóm cây hàng năm","Nhóm cây thân thảo","Nhóm cây một lá mầm"],2],
+["Phát biểu nào sau đây sai khi nói về ảnh hưởng của nhiệt độ đến quá trình sinh lí của cây trồng?",["Nhiệt độ thấp làm giảm hiệu suất quang hợp.","Nhiệt độ thấp làm giảm hiệu suất hô hấp.","Nhiệt độ cao làm tăng hiệu suất hô hấp.","Nhiệt độ cao làm tăng hiệu suất quang hợp."],3],
+["Ánh sáng tác động đến cây trồng thông qua yếu tố nào sau đây?",["Cường độ chiếu sáng, chất lượng ánh sáng.","Chất lượng ánh sáng, cường độ chiếu sáng, thời gian chiếu sáng.","Thời gian chiếu sáng, cường độ chiếu sáng, phẩm chất cây trồng.","Cường độ chiếu sáng, thời gian chiếu sáng."],1],
+["Với điều kiện trồng trọt và chăm sóc như nhau, giống cây trồng khác nhau thì:",["Tốc độ sinh trưởng khác nhau, năng suất giống nhau.","Tốc độ sinh trưởng và năng suất giống nhau.","Tốc độ sinh trưởng và năng suất khác nhau.","Tốc độ sinh trưởng giống nhau, năng suất khác nhau."],2],
+["Thành phần của đất trồng bao gồm:",["Phần lỏng, phần rắn, phần khí, sinh vật đất.","Phần lỏng, chất vô cơ, phần khí, vi sinh vật đất.","Phần lỏng, chất hữu cơ, phần khí, sinh vật đất.","Phần lỏng, phần rắn, phần khí, động vật đất."],0],
+["Khả năng hấp phụ của đất có tác dụng gì?",["Giữ lại các chất dinh dưỡng.","Tăng số lượng keo đất.","Tăng số lượng hạt sét.","Giữ lại các cation có lợi cho cây trồng."],0],
+["Giá thể xơ dừa là:",["Giá thể được tạo ra từ xác các loại thực vật khác nhau, thủy phân trong điều kiện kị khí.","Giá thể được tạo ra từ mùn cưa trong quá trình sản xuất và chế biến gỗ.","Giá thể được tạo bởi quá trình đốt vỏ trấu của hạt thóc trong điều kiện kị khí.","Giá thể tạo ra từ vỏ dừa được xé ra hoặc sau khi xay là mụn xơ dừa."],3],
+["Loại phân nào dùng chủ yếu để bón lót?",["Phân đạm","Phân lân","Phân kali","Phân tổng hợp"],1],
+["Cách sử dụng nào sau đây là không đúng khi sử dụng phân bón vi sinh?",["Trộn hoặc tẩm vào hạt, rễ cây trước khi gieo trồng.","Có thể bón trực tiếp vào trong đất.","Đối với cây ngắn ngày thường dùng để bón lót.","Bón vào lúc thời tiết nắng gắt hay mưa nhiều."],3],
+["Ưu điểm phân nano là:",["Giảm thiểu sự rửa trôi.","Có kích thước siêu nhỏ.","Làm tăng lượng mùn.","Cân bằng pH của đất."],0],
+["Phần nhân của phân bón tan chậm có kiểm soát là:",["Các lớp polymer sinh học với độ dày khác nhau.","Các nguyên tố dinh dưỡng như N, P, K, Mn, Bo, Cu.","Chứa vi sinh vật phân giải cellulose.","Chứa vi sinh vật cố định đạm."],1],
+["Chất lượng của giống lúa lai thơm 6 là:",["Cơm trắng bóng, cơm dẻo, dai, vị đậm và có hương thơm mùi cốm.","Gạo trắng trong, cơm mềm, thơm, vị đậm.","Gạo trắng trong, cơm mềm và đậm.","Gạo trong, cơm mềm và đậm."],0],
+["Chất lượng của giống lúa LTh31 là:",["Cơm trắng bóng, cơm dẻo, dai, vị đậm và có hương thơm mùi cốm.","Gạo trắng trong, cơm mềm, thơm, vị đậm.","Gạo trắng trong, cơm mềm và đậm.","Gạo trong, cơm mềm và đậm."],1],
+["Chất lượng của giống lúa BC 15 là:",["Cơm trắng bóng, cơm dẻo, dai, vị đậm và có hương thơm mùi cốm.","Gạo trắng trong, cơm mềm, thơm, vị đậm.","Gạo trắng trong, cơm mềm và đậm.","Gạo trong, cơm mềm và đậm."],2],
+["Giống cây trồng quy định:",["Năng suất cây trồng.","Chất lượng cây trồng.","Năng suất và chất lượng cây trồng.","Mẫu mã đẹp."],2],
+["Tiêu chuẩn nào sau đây được đánh giá là một giống tốt?",["Sinh trưởng mạnh, chất lượng tốt.","Năng suất cao, chống chịu sâu bệnh tốt.","Sinh trưởng tốt, năng suất cao và ổn định, chất lượng tốt, chống chịu được sâu bệnh.","Có năng suất cao và ổn định."],2],
+["Phương pháp chọn tạo giống cây trồng:",["Lai tạo giống.","Giâm cành.","Ghép mắt.","Chiết cành."],0],
+["Phương pháp chọn tạo giống cây trồng nào sau đây dễ thực hiện nhất ở địa phương em thường áp dụng?",["Phương pháp lai.","Phương pháp gây đột biến.","Phương pháp chọn lọc.","Phương pháp nuôi cấy mô."],2],
+["Trong trồng trọt thì giống cây trồng có ảnh hưởng như thế nào đến năng suất cây trồng?",["Làm tăng chất lượng nông sản.","Làm thay đổi cơ cấu cây trồng.","Quyết định đến năng suất cây trồng.","Làm tăng vụ gieo trồng."],2],
+["Dùng tác nhân vật lý hoặc hóa học gây đột biến, chọn dòng có lợi làm giống là phương pháp nào?",["Phương pháp chọn lọc.","Phương pháp gây đột biến.","Phương pháp lai.","Phương pháp nuôi cấy mô."],1],
+["Lấy phấn hoa cây bố thụ phấn cho nhụy cây mẹ, gieo hạt và chọn cây tốt là phương pháp nào?",["Phương pháp chọn lọc.","Phương pháp lai.","Phương pháp gây đột biến.","Phương pháp nuôi cấy mô."],1]
+];
+const tf=[
+["Keo đất và tính chất của đất trồng",[
+["Keo đất có cấu tạo gồm: nhân keo, lớp ion quyết định điện và lớp ion khuếch tán.",true],
+["Lớp ion quyết định điện có vai trò quyết định keo đất là keo âm hay keo dương.",true],
+["Các cation hấp thụ trên bề mặt keo âm có khả năng trao đổi với cation trong dung dịch đất.",true],
+["Để cải tạo độ chua của đất cần phải bón vôi.",true]]],
+["Cải tạo đất hoang hóa ở Sơn Hải",[
+["Đất ở khu vực này là đất xám bạc màu.",true],
+["Làm đất vào mùa mưa để cải tạo độ chua của đất.",false],
+["Ủ phân chuồng, làm phân xanh để bổ sung dinh dưỡng cho đất.",true],
+["Trồng xen cây ăn quả, cây dược liệu để cải tạo đất.",true]]],
+["Sử dụng và bảo quản phân bón cho lúa",[
+["Dùng phân hữu cơ, phân lân và một lượng nhỏ NPK để bón lót là đúng cách.",true],
+["Bảo quản phân đạm, phân NPK trong túi nylon ở nơi khô ráo là phù hợp.",true],
+["Sử dụng phân đạm, NPK để bón thúc là chưa phù hợp.",false],
+["Rải đều phân đạm, NPK lên mặt ruộng khi trời mưa to là phù hợp.",false]]],
+["Phản ứng của dung dịch đất",[
+["Phản ứng của dung dịch đất chỉ tính chua, kiềm hoặc trung tính của đất.",true],
+["Đất chua có pH > 7,5; đất trung tính pH = 6,5–7,5; đất kiềm pH < 6,5.",false],
+["Không nên sử dụng sản phẩm hóa học hay thuốc bảo vệ thực vật với cây trồng phù hợp đất chua vì chất dư sẽ làm đất càng chua hơn.",false],
+["Bón vôi, phân hữu cơ và phân hóa học hợp lý có thể giảm chua; phân chua sinh lý như (NH₄)₂SO₄, K₂SO₄, thạch cao được dùng để giảm kiềm.",true]]],
+["Cải tạo đất nhiễm mặn",[
+["Rửa mặn bằng nước ngọt giúp loại bỏ muối tích tụ trong đất.",true],
+["Bón phân hữu cơ giúp cải thiện cấu trúc và tăng khả năng giữ ẩm của đất nhiễm mặn.",true],
+["Đất nhiễm mặn không thể cải tạo và sẽ gây tổn thất lâu dài cho sản xuất.",false],
+["Kết hợp nhiều biện pháp cải tạo có thể tăng khả năng phục hồi đất nhiễm mặn.",true]]],
+["Sử dụng và bảo quản phân vi sinh",[
+["Phân vi sinh chứa nhiều vi sinh vật làm tăng hàm lượng các chất dinh dưỡng đa lượng cho đất.",false],
+["Phân vi sinh có thể bón trực tiếp vào đất hoặc tẩm vào hạt, rễ cây trước khi trồng.",true],
+["Phân vi sinh cho cây ăn quả thường bón sau mỗi vụ thu hoạch để tăng hiệu quả hoạt động của vi sinh vật.",true],
+["Phân vi sinh vật phân giải chất hữu cơ có thể dùng để tẩm vào hạt giống hoặc rễ cây trước khi trồng.",false]]]
+];
+
+let mcOrder = [];
+let tfOrder = [];
+let mcSolved = new Set();
+let tfSolved = new Set();
+
+function shuffle(list){
+  let a = list.slice();
+  for(let i=a.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function startNewOrder(){
+  mcOrder=shuffle(mc.map((q,i)=>i));
+  tfOrder=shuffle(tf.map((g,i)=>i));
+  mcSolved=new Set();
+  tfSolved=new Set();
+}
+function renderMC(){
+  document.getElementById('mc').innerHTML=mcOrder.map((originalIndex,displayIndex)=>{
+    const q=mc[originalIndex];
+    return `<article class="question" id="mcq${originalIndex}">
+      <div class="qhead"><span class="num">Câu ${displayIndex+1}</span><div class="qtext">${q[0]}</div></div>
+      <div class="options">${q[1].map((o,j)=>`<label class="option" id="mco${originalIndex}_${j}">
+        <input type="radio" name="mc${originalIndex}" value="${j}" onchange="checkMC(${originalIndex},${j})">
+        <span><b>${'ABCD'[j]}.</b> ${o}</span></label>`).join('')}</div>
+      <div class="feedback" id="mcf${originalIndex}"></div></article>`;
+  }).join('');
+}
+function renderTF(){
+  let flat=[];
+  tfOrder.forEach((originalGroupIndex,displayGroupIndex)=>{
+    const group=tf[originalGroupIndex];
+    const statementOrder=shuffle(group[1].map((item,j)=>j));
+    flat.push(`<article class="question"><div class="qhead"><span class="num">Câu ${displayGroupIndex+1}</span><div class="qtext">${group[0]}</div></div>`);
+    statementOrder.forEach((originalStatementIndex,displayStatementIndex)=>{
+      const item=group[1][originalStatementIndex];
+      const key=`${originalGroupIndex}_${originalStatementIndex}`;
+      flat.push(`<div class="tfrow" id="tfrow${key}"><div><b>${'abcd'[displayStatementIndex]}.</b> ${item[0]}</div>
+        <div class="tfchoices">
+          <label><input type="radio" name="tf${key}" value="true" onchange="checkTF('${key}',true)"> Đúng</label>
+          <label><input type="radio" name="tf${key}" value="false" onchange="checkTF('${key}',false)"> Sai</label>
+        </div><div class="feedback" id="tff${key}" style="grid-column:1/-1"></div></div>`);
+    });
+    flat.push('</article>');
+  });
+  document.getElementById('tf').innerHTML=flat.join('');
+}
+function checkMC(i,choice){
+  const feedback=document.getElementById(`mcf${i}`);
+  const correct=mc[i][2];
+  const labels=document.querySelectorAll(`input[name="mc${i}"]`);
+  if(choice===correct){
+    mcSolved.add(i);
+    feedback.innerHTML='<span class="good">✓ Đúng! Bạn đã trả lời chính xác.</span>';
+    document.getElementById(`mco${i}_${choice}`).classList.add('correct');
+    labels.forEach(x=>x.disabled=true);
+  }else{
+    feedback.innerHTML='<span class="bad">✗ Sai, bạn hãy thử chọn lại nhé.</span>';
+    document.querySelectorAll(`#mcq${i} .option`).forEach(x=>x.classList.remove('wrong'));
+    document.getElementById(`mco${i}_${choice}`).classList.add('wrong');
+    labels[choice].checked=false;
+  }
+  updateDone();
+}
+function checkTF(key,choice){
+  const [g,j]=key.split('_').map(Number);
+  const correct=tf[g][1][j][1];
+  const feedback=document.getElementById(`tff${key}`);
+  const inputs=document.querySelectorAll(`input[name="tf${key}"]`);
+  if(choice===correct){
+    tfSolved.add(key);
+    feedback.innerHTML='<span class="good">✓ Đúng! Bạn đã trả lời chính xác.</span>';
+    inputs.forEach(x=>x.disabled=true);
+  }else{
+    feedback.innerHTML='<span class="bad">✗ Sai, bạn hãy thử chọn lại nhé.</span>';
+    inputs.forEach(x=>{if(x.checked)x.checked=false;});
+  }
+  updateDone();
+}
+function switchTab(id,btn){
+  document.getElementById('mc').classList.toggle('hidden',id!=='mc');
+  document.getElementById('tf').classList.toggle('hidden',id!=='tf');
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+}
+function updateDone(){
+  const total=mc.length+tf.reduce((s,g)=>s+g[1].length,0);
+  const done=mcSolved.size+tfSolved.size;
+  document.getElementById('done').textContent=done;
+  document.getElementById('score').textContent=(done/total*10).toFixed(2);
+}
+function submitAll(){
+  const total=mc.length+tf.reduce((s,g)=>s+g[1].length,0);
+  const done=mcSolved.size+tfSolved.size;
+  document.getElementById('resultText').textContent=`Bạn đã làm đúng ${done}/${total} câu/ý. ${total-done} câu/ý chưa trả lời đúng.`;
+  document.getElementById('result').classList.remove('hidden');
+}
+function resetQuiz(){
+  startNewOrder();
+  renderMC();
+  renderTF();
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('score').textContent='0.00';
+  updateDone();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+startNewOrder();
+renderMC();renderTF();
+document.getElementById('total').textContent=mc.length+tf.reduce((s,g)=>s+g[1].length,0);
+updateDone();
+</script>
+</body></html>
